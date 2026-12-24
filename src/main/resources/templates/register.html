@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Sign up | Landlord Legends</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="home-page">
+  <main class="home">
+    <img class="home-logo" th:src="@{/images/logo.svg}" alt="">
+    <h1>Create account</h1>
+    <p class="tagline">Your username becomes Player 1 in every game.</p>
+
+    <p class="msg error" th:if="${error}" th:text="${error}">Error</p>
+
+    <form class="setup" th:action="@{/register}" method="post">
+      <label>Username (3 to 40 letters, numbers or _)
+        <input name="username" minlength="3" maxlength="40" pattern="[A-Za-z0-9_]+" autocomplete="username" required autofocus></label>
+      <label>Password (at least 8 characters)
+        <input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+      <button class="btn primary big" type="submit">Sign up</button>
+    </form>
+    <p class="alt">Already registered? <a th:href="@{/login}">Log in</a> · <a th:href="@{/}">Home</a></p>
+  </main>
+</body>
+</html>

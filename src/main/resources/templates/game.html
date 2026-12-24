@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Landlord Legends</title>
+  <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="game-page">
+<header class="topbar">
+  <span class="brand">LANDLORD LEGENDS</span>
+  <span class="who">Playing as <b th:text="${username}">you</b> · <span id="saveStatus">Autosave on</span> · <a th:href="@{/stats}">My stats</a> · <a th:href="@{/}">Home</a></span>
+</header>
+<main class="app">
+
+  <section class="board" id="board" aria-label="Game board">
+    <div th:each="t : ${tiles}"
+         class="tile"
+         th:classappend="'type-' + ${#strings.toLowerCase(t.type)}"
+         th:id="'t' + ${t.index}"
+         th:style="'grid-row:' + ${t.row} + ';grid-column:' + ${t.col} + ';'">
+      <div class="bar" th:if="${t.type == 'PROPERTY'}" th:style="'background:' + ${t.color}"></div>
+      <div class="houses"></div>
+      <div class="flag"></div>
+      <img class="icon" th:src="@{'/images/' + ${t.icon} + '.svg'}" alt="">
+      <span class="name" th:text="${t.name}">Name</span>
+      <span class="price" th:if="${t.price > 0}" th:text="'₹' + ${#numbers.formatInteger(t.price, 1, 'COMMA')}">₹0</span>
+      <div class="tokens"></div>
+    </div>
+
+    <div class="center">
+      <img class="center-logo" th:src="@{/images/logo.svg}" alt="">
+      <h1>Landlord Legends</h1>
+      <div class="turn-chip" id="turnChip"></div>
+      <div class="dice" aria-live="polite"><span id="die1">⚀</span><span id="die2">⚀</span></div>
+      <p id="status" class="status" aria-live="polite"></p>
+      <div class="actions">
+        <button id="rollBtn" class="btn primary">Roll dice</button>
+        <button id="buyBtn" class="btn primary" hidden>Buy</button>
+        <button id="jailBtn" class="btn" hidden>Pay ₹500 to leave jail</button>
+        <button id="debtBtn" class="btn primary" hidden>Pay debt</button>
+        <button id="bankruptBtn" class="btn danger" hidden>Declare bankruptcy</button>
+        <button id="endBtn" class="btn">End turn</button>
+      </div>
+      <div class="actions small">
+        <button id="bankBtn" class="btn"><img th:src="@{/images/bank.svg}" alt="">Bank</button>
+        <button id="propsBtn" class="btn"><img th:src="@{/images/house.svg}" alt="">My properties</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <h2>Players</h2>
+    <ul id="players" class="players"></ul>
+    <h2>Game log</h2>
+    <ul id="log" class="log"></ul>
+    <button id="endGameBtn" class="btn quit" type="button" title="Ends the game. The richest player wins.">End game (richest wins)</button>
+    <a class="btn quit" th:href="@{/}">Back to home</a>
+  </aside>
+</main>
+
+<dialog id="bankDialog">
+  <h2><img th:src="@{/images/bank.svg}" alt="">Legends Bank</h2>
+  <div id="bankBody"></div>
+  <form method="dialog"><button class="btn primary">Done</button></form>
+</dialog>
+
+<dialog id="propsDialog">
+  <h2><img th:src="@{/images/monument.svg}" alt="">My properties</h2>
+  <div id="propsBody"></div>
+  <form method="dialog"><button class="btn primary">Done</button></form>
+</dialog>
+
+<dialog id="winDialog">
+  <h2>Game over</h2>
+  <p id="winText"></p>
+  <a class="btn primary" th:href="@{/}">Back to home</a>
+</dialog>
+
+<script th:inline="javascript">
+  const TILES = /*[[${tiles}]]*/ [];
+  const NAMES = /*[[${names}]]*/ [];
+  const IMG = /*[[@{/images/}]]*/ '/images/';
+  const API = /*[[@{/api/game/}]]*/ '/api/game/';
+  const RESUME = /*[[${resume}]]*/ false;
+  const BOTS = /*[[${bots}]]*/ [];
+  const LEVEL = /*[[${level}]]*/ 'normal';
+  const ROOM = /*[[${room}]]*/ null;
+  const ROOM_API = /*[[@{/api/room/}]]*/ '/api/room/';
+</script>
+<script th:src="@{/js/game.js}"></script>
+</body>
+</html>

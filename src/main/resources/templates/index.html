@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Landlord Legends</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="home-page">
+  <main class="home">
+    <img class="home-logo" th:src="@{/images/logo.svg}" alt="">
+    <h1>Landlord Legends</h1>
+    <p class="tagline">Buy cities. Build houses. Borrow from the bank. Don't go broke.</p>
+
+    <section th:if="${username == null}">
+      <p>Log in or create an account to play, save your game and track your wins.</p>
+      <div class="center-row">
+        <a class="btn primary big" th:href="@{/login}">Log in</a>
+        <a class="btn big" th:href="@{/register}">Create account</a>
+      </div>
+    </section>
+
+    <section th:if="${username != null}">
+      <div class="hello">
+        <span>Welcome, <b th:text="${username}">player</b></span>
+        <div class="row">
+          <a class="btn" th:href="@{/stats}">My stats</a>
+          <form th:action="@{/logout}" method="post"><button class="btn" type="submit">Log out</button></form>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div><b th:text="${wins}">0</b><span>Won</span></div>
+        <div><b th:text="${losses}">0</b><span>Lost</span></div>
+        <div><b th:text="${winRate} + '%'">0%</b><span>Win rate</span></div>
+      </div>
+
+      <a class="btn primary big wide" th:if="${hasSave}" th:href="@{/play(resume=true)}">Continue saved game</a>
+
+      <h2 class="section">Play against the computer</h2>
+      <form class="setup" th:action="@{/play}" method="get">
+        <label>Computer opponents
+          <select name="bots">
+            <option value="1">1 opponent</option>
+            <option value="2" selected>2 opponents</option>
+            <option value="3">3 opponents</option>
+          </select>
+        </label>
+        <label>Difficulty
+          <select name="level">
+            <option value="easy">Easy: buys at random, never builds</option>
+            <option value="normal" selected>Normal: builds and plays safe</option>
+            <option value="hard">Hard: borrows, builds fast, hard to beat</option>
+          </select>
+        </label>
+        <button class="btn primary big" type="submit">Start vs computer</button>
+      </form>
+
+      <h2 class="section">Play online with friends</h2>
+      <p class="msg error" th:if="${roomError}" th:text="${roomError}">Error</p>
+      <div class="online">
+        <form th:action="@{/room/create}" method="post">
+          <button class="btn primary big wide" type="submit">Create a room</button>
+        </form>
+        <form class="joinform" th:action="@{/room/join}" method="post">
+          <input name="code" maxlength="8" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" required>
+          <button class="btn big" type="submit">Join</button>
+        </form>
+      </div>
+      <ul class="rooms" th:if="${activeRooms != null and !activeRooms.isEmpty()}">
+        <li th:each="r : ${activeRooms}">
+          <a th:href="@{/room/{c}(c=${r.code})}">
+            <b th:text="${r.code}">ABCDE</b>
+            <span th:text="${r.members.size()} + ' players · ' + ${r.status}">2 players · PLAYING</span>
+            <span class="go">Rejoin</span>
+          </a>
+        </li>
+      </ul>
+
+      <h2 class="section">Play on one screen</h2>
+      <form class="setup" th:action="@{/play}" method="get">
+        <label>Player 1 (you) <input th:value="${username}" disabled></label>
+        <label>Player 2 <input name="names" placeholder="Player 2" maxlength="14"></label>
+        <label>Player 3 <input name="names" placeholder="Optional" maxlength="14"></label>
+        <label>Player 4 <input name="names" placeholder="Optional" maxlength="14"></label>
+        <p class="note" th:if="${hasSave}">Starting a new game replaces your saved game.</p>
+        <button class="btn big" type="submit">Start new game</button>
+      </form>
+    </section>
+
+    <ul class="rules">
+      <li>Everyone starts with ₹15,000 and collects ₹2,000 each time they pass START.</li>
+      <li>Land on a city nobody owns to buy it. Land on someone else's to pay rent.</li>
+      <li>Own every city of one colour to double its rent and start building houses.</li>
+      <li>The bank lends up to ₹10,000. It adds 10% interest each time you pass START.</li>
+      <li>Last player who is not bankrupt wins. Your game autosaves as you play.</li>
+    </ul>
+  </main>
+</body>
+</html>
