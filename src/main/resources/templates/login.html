@@ -7,22 +7,29 @@
   <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="home-page">
-  <main class="home">
-    <img class="home-logo" th:src="@{/images/logo.svg}" alt="">
-    <h1>Log in</h1>
-    <p class="tagline">Claim the city. Your game and wins are waiting.</p>
-
-    <p class="msg error" th:if="${param.error}">Wrong username or password.</p>
-    <p class="msg ok" th:if="${param.logout}">You have been logged out.</p>
-    <p class="msg ok" th:if="${message}" th:text="${message}">Account created.</p>
-
-    <form class="setup" th:action="@{/login}" method="post">
-      <label>Username <input name="username" maxlength="40" autocomplete="username" required autofocus></label>
-      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
-      <button class="btn primary big" type="submit">Log in</button>
-    </form>
-    <p class="alt">New here? <a th:href="@{/register}">Create an account</a> · <a th:href="@{/}">Home</a></p>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-art" aria-hidden="true">
+      <div class="auth-crown">♛</div>
+      <img th:src="@{/images/logo.svg}" alt="">
+      <h2>LANDLORD<br>LEGENDS</h2>
+      <p>RULE THE CITY</p>
+    </section>
+    <section class="auth-card">
+      <img class="auth-logo" th:src="@{/images/logo.svg}" alt="">
+      <h1>Welcome back!</h1>
+      <p class="auth-subtitle">Log in to continue your game</p>
+      <p class="msg error" th:if="${param.error}">Wrong username or password.</p>
+      <p class="msg ok" th:if="${param.logout}">You have been logged out.</p>
+      <p class="msg ok" th:if="${message}" th:text="${message}">Account created.</p>
+      <form class="auth-form" th:action="@{/login}" method="post">
+        <input name="username" maxlength="40" placeholder="Username" autocomplete="username" required autofocus>
+        <input type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+        <div class="auth-options"><label><input type="checkbox" name="remember-me"> Remember me</label><a href="#">Forgot password?</a></div>
+        <button class="auth-submit" type="submit">LOGIN</button>
+      </form>
+      <p class="auth-alt">Don't have an account? <a th:href="@{/register}">Register</a></p>
+    </section>
   </main>
 </body>
 </html>

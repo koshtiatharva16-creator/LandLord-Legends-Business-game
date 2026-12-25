@@ -7,22 +7,26 @@
   <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="home-page">
-  <main class="home">
-    <img class="home-logo" th:src="@{/images/logo.svg}" alt="">
-    <h1>Create account</h1>
-    <p class="tagline">Your username becomes Player 1 in every game.</p>
-
-    <p class="msg error" th:if="${error}" th:text="${error}">Error</p>
-
-    <form class="setup" th:action="@{/register}" method="post">
-      <label>Username (3 to 40 letters, numbers or _)
-        <input name="username" minlength="3" maxlength="40" pattern="[A-Za-z0-9_]+" autocomplete="username" required autofocus></label>
-      <label>Password (at least 8 characters)
-        <input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
-      <button class="btn primary big" type="submit">Sign up</button>
-    </form>
-    <p class="alt">Already registered? <a th:href="@{/login}">Log in</a> · <a th:href="@{/}">Home</a></p>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-art" aria-hidden="true">
+      <div class="auth-crown">♛</div>
+      <img th:src="@{/images/logo.svg}" alt="">
+      <h2>LANDLORD<br>LEGENDS</h2>
+      <p>BUILD YOUR EMPIRE</p>
+    </section>
+    <section class="auth-card">
+      <img class="auth-logo" th:src="@{/images/logo.svg}" alt="">
+      <h1>Create account</h1>
+      <p class="auth-subtitle">Start your journey in the business city</p>
+      <p class="msg error" th:if="${error}" th:text="${error}">Error</p>
+      <form class="auth-form" th:action="@{/register}" method="post">
+        <input name="username" minlength="3" maxlength="40" pattern="[A-Za-z0-9_]+" placeholder="Username (3-40 characters)" autocomplete="username" required autofocus>
+        <input type="password" name="password" minlength="8" placeholder="Password (minimum 8 characters)" autocomplete="new-password" required>
+        <button class="auth-submit" type="submit">CREATE ACCOUNT</button>
+      </form>
+      <p class="auth-alt">Already registered? <a th:href="@{/login}">Login</a></p>
+    </section>
   </main>
 </body>
 </html>

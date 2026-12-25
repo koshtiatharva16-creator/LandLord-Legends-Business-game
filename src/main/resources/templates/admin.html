@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Admin | Landlord Legends</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="admin-page">
+  <aside class="admin-sidebar">
+    <div class="admin-brand"><img th:src="@{/images/logo.svg}" alt=""><span>Business<br><b>Bazaar</b></span></div>
+    <nav>
+      <a class="active" th:href="@{/admin}">▦ <span>Dashboard</span></a>
+      <a href="#users">♟ <span>Users</span></a>
+      <a href="#reports">⚑ <span>Reports</span></a>
+      <a href="#feedback">☆ <span>Feedback</span></a>
+      <a th:href="@{/}">⌂ <span>Game</span></a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-header">
+      <h1>Admin Dashboard</h1>
+      <div class="admin-actions"><span th:text="${adminName}">Admin</span><form th:action="@{/logout}" method="post"><button type="submit">Logout</button></form></div>
+    </header>
+
+    <p class="msg ok" th:if="${message}" th:text="${message}"></p>
+    <p class="msg error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="admin-cards">
+      <article><span>Total Users</span><b th:text="${totalUsers}">0</b></article>
+      <article><span>Total Wins</span><b th:text="${totalWins}">0</b></article>
+      <article><span>Active Rooms</span><b th:text="${activeRooms}">0</b></article>
+      <article><span>Saved Games</span><b th:text="${savedGames}">0</b></article>
+      <article><span>Open Reports</span><b th:text="${openReports}">0</b></article>
+    </section>
+
+    <section class="admin-grid">
+      <article class="admin-panel">
+        <h2>Top Players</h2>
+        <table>
+          <thead><tr><th>Player</th><th>Games</th><th>Wins</th><th>Win rate</th></tr></thead>
+          <tbody>
+            <tr th:each="player : ${topPlayers}">
+              <td th:text="${player.username}">Player</td>
+              <td th:text="${player.games}">0</td>
+              <td th:text="${player.wins}">0</td>
+              <td th:text="${player.winRate} + '%'">0%</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="admin-panel">
+        <h2>Recent Activity</h2>
+        <ul class="admin-activity">
+          <li th:each="player, iter : ${users}" th:if="${iter.index < 6}">
+            <span th:text="${player.username}">Player</span>
+            <small th:text="${player.role}">PLAYER</small>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="admin-panel admin-users" id="users">
+      <h2>User Management</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Username</th><th>Wins</th><th>Losses</th><th>Role</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="user : ${users}">
+            <td th:text="${user.id}">1</td>
+            <td th:text="${user.username}">Player</td>
+            <td th:text="${user.wins}">0</td>
+            <td th:text="${user.losses}">0</td>
+            <td><span class="role-badge" th:text="${user.role}" th:classappend="${user.role == 'ADMIN'} ? ' admin-role' : ''">PLAYER</span></td>
+            <td class="admin-row-actions">
+              <form th:action="@{/admin/reset-stats}" method="post">
+                <input type="hidden" name="id" th:value="${user.id}">
+                <button type="submit" onclick="return confirm('Reset this player's stats?')">Reset</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="admin-panel support-admin" id="reports">
+      <h2>User Reports</h2>
+      <div class="support-empty" th:if="${reports.isEmpty()}">No reports submitted yet.</div>
+      <article class="support-item" th:each="report : ${reports}">
+        <div class="support-item-head">
+          <div><span class="support-category" th:text="${report.category}">Category</span><h3 th:text="${report.subject}">Subject</h3></div>
+          <small th:text="${report.username}">User</small>
+        </div>
+        <p th:text="${report.description}">Report details</p>
+        <div class="support-item-foot">
+          <span th:text="${report.status}" th:class="'status-' + ${report.status.toLowerCase()}">OPEN</span>
+          <form th:action="@{/admin/report/status}" method="post">
+            <input type="hidden" name="id" th:value="${report.id}">
+            <select name="status" onchange="this.form.submit()">
+              <option th:value="OPEN" th:selected="${report.status == 'OPEN'}">Open</option>
+              <option th:value="IN_REVIEW" th:selected="${report.status == 'IN_REVIEW'}">In review</option>
+              <option th:value="CLOSED" th:selected="${report.status == 'CLOSED'}">Closed</option>
+            </select>
+          </form>
+        </div>
+      </article>
+    </section>
+
+    <section class="admin-panel support-admin" id="feedback">
+      <h2>User Feedback</h2>
+      <div class="support-empty" th:if="${feedback.isEmpty()}">No feedback submitted yet.</div>
+      <article class="support-item" th:each="entry : ${feedback}">
+        <div class="support-item-head">
+          <div><h3 th:text="${entry.title}">Feedback title</h3></div>
+          <small th:text="${entry.username}">User</small>
+        </div>
+        <div class="feedback-stars" th:text="${entry.rating + '/5 ★'}">5/5</div>
+        <p th:text="${entry.message}">Feedback message</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

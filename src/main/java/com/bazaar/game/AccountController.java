@@ -16,7 +16,7 @@ public class AccountController {
    ra.addFlashAttribute("error","Username: 3-40 letters/numbers/underscore. Password: at least 8 characters."); return "redirect:/register";
   }
   if(users.existsByUsername(name)){ra.addFlashAttribute("error","Username already exists.");return "redirect:/register";}
-  AppUser u=new AppUser();u.setUsername(name);u.setPassword(encoder.encode(password));users.save(u);
+  AppUser u=new AppUser();u.setUsername(name);u.setPassword(encoder.encode(password));u.setRole("PLAYER");users.save(u);
   ra.addFlashAttribute("message","Account created. Please log in.");return "redirect:/login";
  }
  @GetMapping("/login") public String login(){return "login";}

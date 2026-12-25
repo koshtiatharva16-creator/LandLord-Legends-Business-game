@@ -25,7 +25,7 @@ public class AppUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("No user named " + username));
         return User.withUsername(u.getUsername())
                 .password(u.getPassword())
-                .roles("PLAYER")
+                .roles("ADMIN".equalsIgnoreCase(u.getRole()) ? "ADMIN" : "PLAYER")
                 .build();
     }
 }

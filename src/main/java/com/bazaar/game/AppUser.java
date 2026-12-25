@@ -22,6 +22,9 @@ public class AppUser {
     @Column(nullable = false)
     private int losses = 0;
 
+    @Column(nullable = false, length = 20)
+    private String role = "PLAYER";
+
     public Long getId() { return id; }
     public String getUsername() { return username; }
     public void setUsername(String v) { username = v; }
@@ -29,6 +32,10 @@ public class AppUser {
     public void setPassword(String v) { password = v; }
     public int getWins() { return wins; }
     public int getLosses() { return losses; }
+    public void setWins(int wins) { this.wins = wins; }
+    public void setLosses(int losses) { this.losses = losses; }
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role == null ? "PLAYER" : role; }
     public void addWin() { wins++; }
     public void addLoss() { losses++; }
 

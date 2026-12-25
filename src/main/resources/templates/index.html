@@ -7,95 +7,177 @@
   <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="home-page">
-  <main class="home">
-    <img class="home-logo" th:src="@{/images/logo.svg}" alt="">
-    <h1>Landlord Legends</h1>
-    <p class="tagline">Buy cities. Build houses. Borrow from the bank. Don't go broke.</p>
+<body class="game-dashboard-page">
+  <aside class="game-sidebar">
+    <a class="game-brand" th:href="@{/}">
+      <img th:src="@{/images/logo.svg}" alt="">
+      <span>LANDLORD<small>LEGENDS</small></span>
+    </a>
+    <nav th:if="${username != null}">
+      <a class="active" th:href="@{/}">⌂ <span>Dashboard</span></a>
+      <a th:href="@{/stats}">◷ <span>My Stats</span></a>
+      <a th:if="${isAdmin}" th:href="@{/admin}">▦ <span>Admin Panel</span></a>
+    </nav>
+  </aside>
 
-    <section th:if="${username == null}">
-      <p>Log in or create an account to play, save your game and track your wins.</p>
-      <div class="center-row">
-        <a class="btn primary big" th:href="@{/login}">Log in</a>
-        <a class="btn big" th:href="@{/register}">Create account</a>
+  <main class="game-dashboard">
+    <header class="game-header">
+      <div>
+        <p>BUSINESS BAZAAR</p>
+        <h1 th:if="${username != null}">Welcome back, <span th:text="${username}">Player</span></h1>
+        <h1 th:if="${username == null}">Rule the city</h1>
       </div>
+      <div class="game-header-actions" th:if="${username != null}">
+        <span class="player-avatar" th:text="${#strings.substring(username,0,1)}">P</span>
+        <form th:action="@{/logout}" method="post"><button type="submit">Logout</button></form>
+      </div>
+      <div class="game-header-actions" th:if="${username == null}">
+        <a class="dashboard-login" th:href="@{/login}">Login</a>
+        <a class="dashboard-register" th:href="@{/register}">Register</a>
+      </div>
+    </header>
+
+    <section th:if="${username == null}" class="landing-grid">
+      <article class="landing-hero">
+        <div>
+          <span class="eyebrow">LANDLORD LEGENDS</span>
+          <h2>BUILD YOUR EMPIRE.<br><b>RULE THE CITY.</b></h2>
+          <p>Buy property, collect rent and outsmart every opponent.</p>
+          <a class="gold-action" th:href="@{/login}">START PLAYING</a>
+        </div>
+        <img th:src="@{/images/monument.svg}" alt="City landmark">
+      </article>
+      <article class="landing-art">
+        <img th:src="@{/images/logo.svg}" alt="">
+        <span>PLAY · TRADE · WIN</span>
+      </article>
     </section>
 
     <section th:if="${username != null}">
-      <div class="hello">
-        <span>Welcome, <b th:text="${username}">player</b></span>
-        <div class="row">
-          <a class="btn" th:href="@{/stats}">My stats</a>
-          <form th:action="@{/logout}" method="post"><button class="btn" type="submit">Log out</button></form>
-        </div>
+      <div class="dashboard-stats">
+        <article><span>GAMES WON</span><b th:text="${wins}">0</b></article>
+        <article><span>GAMES LOST</span><b th:text="${losses}">0</b></article>
+        <article><span>WIN RATE</span><b th:text="${winRate} + '%'">0%</b></article>
+        <article><span>SAVED GAME</span><b th:text="${hasSave} ? 'READY' : 'NONE'">NONE</b></article>
       </div>
 
-      <div class="stats">
-        <div><b th:text="${wins}">0</b><span>Won</span></div>
-        <div><b th:text="${losses}">0</b><span>Lost</span></div>
-        <div><b th:text="${winRate} + '%'">0%</b><span>Win rate</span></div>
+      <a class="resume-banner" th:if="${hasSave}" th:href="@{/play(resume=true)}">
+        <img th:src="@{/images/logo.svg}" alt="">
+        <span><small>CONTINUE YOUR JOURNEY</small><b>Resume saved game</b></span>
+        <strong>›</strong>
+      </a>
+
+      <div class="play-grid">
+        <article class="play-card computer-card">
+          <div class="play-card-art"><img th:src="@{/images/chance.svg}" alt=""><span>VS COMPUTER</span></div>
+          <div class="play-card-body">
+            <h2>Computer Challenge</h2>
+            <p>Test your strategy against smart opponents.</p>
+            <form class="dashboard-form" th:action="@{/play}" method="get">
+              <label>Opponents
+                <select name="bots">
+                  <option value="1">1 opponent</option>
+                  <option value="2" selected>2 opponents</option>
+                  <option value="3">3 opponents</option>
+                </select>
+              </label>
+              <label>Difficulty
+                <select name="level">
+                  <option value="easy">Easy</option>
+                  <option value="normal" selected>Normal</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </label>
+              <button class="gold-action" type="submit">START CHALLENGE</button>
+            </form>
+          </div>
+        </article>
+
+        <article class="play-card online-card">
+          <div class="play-card-art"><img th:src="@{/images/railway.svg}" alt=""><span>ONLINE ROOM</span></div>
+          <div class="play-card-body">
+            <h2>Play with Friends</h2>
+            <p>Create a private room or join a friend's game.</p>
+            <p class="msg error" th:if="${roomError}" th:text="${roomError}">Error</p>
+            <form th:action="@{/room/create}" method="post">
+              <button class="gold-action wide" type="submit">CREATE ROOM</button>
+            </form>
+            <form class="join-form" th:action="@{/room/join}" method="post">
+              <input name="code" maxlength="8" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" required>
+              <button type="submit">JOIN</button>
+            </form>
+          </div>
+        </article>
+
+        <article class="play-card local-card">
+          <div class="play-card-art"><img th:src="@{/images/house.svg}" alt=""><span>LOCAL PLAY</span></div>
+          <div class="play-card-body">
+            <h2>One Screen</h2>
+            <p>Play with 2-4 players on this device.</p>
+            <form class="dashboard-form local-form" th:action="@{/play}" method="get">
+              <input th:value="${username}" disabled>
+              <input name="names" placeholder="Player 2" maxlength="14">
+              <input name="names" placeholder="Player 3 (optional)" maxlength="14">
+              <input name="names" placeholder="Player 4 (optional)" maxlength="14">
+              <button class="gold-action" type="submit">START LOCAL GAME</button>
+            </form>
+          </div>
+        </article>
       </div>
 
-      <a class="btn primary big wide" th:if="${hasSave}" th:href="@{/play(resume=true)}">Continue saved game</a>
-
-      <h2 class="section">Play against the computer</h2>
-      <form class="setup" th:action="@{/play}" method="get">
-        <label>Computer opponents
-          <select name="bots">
-            <option value="1">1 opponent</option>
-            <option value="2" selected>2 opponents</option>
-            <option value="3">3 opponents</option>
-          </select>
-        </label>
-        <label>Difficulty
-          <select name="level">
-            <option value="easy">Easy: buys at random, never builds</option>
-            <option value="normal" selected>Normal: builds and plays safe</option>
-            <option value="hard">Hard: borrows, builds fast, hard to beat</option>
-          </select>
-        </label>
-        <button class="btn primary big" type="submit">Start vs computer</button>
-      </form>
-
-      <h2 class="section">Play online with friends</h2>
-      <p class="msg error" th:if="${roomError}" th:text="${roomError}">Error</p>
-      <div class="online">
-        <form th:action="@{/room/create}" method="post">
-          <button class="btn primary big wide" type="submit">Create a room</button>
-        </form>
-        <form class="joinform" th:action="@{/room/join}" method="post">
-          <input name="code" maxlength="8" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" required>
-          <button class="btn big" type="submit">Join</button>
-        </form>
-      </div>
-      <ul class="rooms" th:if="${activeRooms != null and !activeRooms.isEmpty()}">
-        <li th:each="r : ${activeRooms}">
-          <a th:href="@{/room/{c}(c=${r.code})}">
+      <section class="active-rooms" th:if="${activeRooms != null and !activeRooms.isEmpty()}">
+        <h2>Active Rooms</h2>
+        <div class="room-list">
+          <a th:each="r : ${activeRooms}" th:href="@{/room/{c}(c=${r.code})}">
             <b th:text="${r.code}">ABCDE</b>
-            <span th:text="${r.members.size()} + ' players · ' + ${r.status}">2 players · PLAYING</span>
-            <span class="go">Rejoin</span>
+            <span th:text="${r.members.size()} + ' players · ' + ${r.status}">2 players</span>
+            <strong>REJOIN ›</strong>
           </a>
-        </li>
-      </ul>
+        </div>
+      </section>
 
-      <h2 class="section">Play on one screen</h2>
-      <form class="setup" th:action="@{/play}" method="get">
-        <label>Player 1 (you) <input th:value="${username}" disabled></label>
-        <label>Player 2 <input name="names" placeholder="Player 2" maxlength="14"></label>
-        <label>Player 3 <input name="names" placeholder="Optional" maxlength="14"></label>
-        <label>Player 4 <input name="names" placeholder="Optional" maxlength="14"></label>
-        <p class="note" th:if="${hasSave}">Starting a new game replaces your saved game.</p>
-        <button class="btn big" type="submit">Start new game</button>
-      </form>
+      <section class="support-section">
+        <article class="support-card">
+          <div class="support-card-icon">⚑</div>
+          <div>
+            <h2>Report a problem</h2>
+            <p>Report bugs, unfair play or inappropriate behaviour.</p>
+          </div>
+          <form class="support-form" th:action="@{/support/report}" method="post">
+            <select name="category" aria-label="Report category">
+              <option>Bug / Technical issue</option>
+              <option>Unfair play</option>
+              <option>Inappropriate behaviour</option>
+              <option>Other</option>
+            </select>
+            <input name="subject" maxlength="150" placeholder="Report subject" required>
+            <textarea name="description" maxlength="2000" rows="3" placeholder="Describe what happened" required></textarea>
+            <button type="submit">SUBMIT REPORT</button>
+          </form>
+        </article>
+        <article class="support-card">
+          <div class="support-card-icon">☆</div>
+          <div>
+            <h2>Share feedback</h2>
+            <p>Tell us how the game can be improved.</p>
+          </div>
+          <form class="support-form" th:action="@{/support/feedback}" method="post">
+            <select name="rating" aria-label="Rating">
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Good</option>
+              <option value="3">3 - Average</option>
+              <option value="2">2 - Poor</option>
+              <option value="1">1 - Very poor</option>
+            </select>
+            <input name="title" maxlength="150" placeholder="Feedback title" required>
+            <textarea name="message" maxlength="2000" rows="3" placeholder="Share your experience" required></textarea>
+            <button type="submit">SEND FEEDBACK</button>
+          </form>
+        </article>
+      </section>
+      <p class="msg ok" th:if="${supportMessage}" th:text="${supportMessage}"></p>
+      <p class="msg error" th:if="${supportError}" th:text="${supportError}"></p>
     </section>
-
-    <ul class="rules">
-      <li>Everyone starts with ₹15,000 and collects ₹2,000 each time they pass START.</li>
-      <li>Land on a city nobody owns to buy it. Land on someone else's to pay rent.</li>
-      <li>Own every city of one colour to double its rent and start building houses.</li>
-      <li>The bank lends up to ₹10,000. It adds 10% interest each time you pass START.</li>
-      <li>Last player who is not bankrupt wins. Your game autosaves as you play.</li>
-    </ul>
   </main>
 </body>
 </html>

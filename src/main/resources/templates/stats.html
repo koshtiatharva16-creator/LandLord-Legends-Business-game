@@ -7,18 +7,32 @@
   <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="home-page">
-  <main class="home">
-    <img class="home-logo" th:src="@{/images/logo.svg}" alt="">
-    <h1>Player stats</h1>
-    <p class="tagline"><b th:text="${user.username}" style="color:var(--gold)">player</b></p>
-    <div class="stats">
-      <div><b th:text="${user.wins}">0</b><span>Won</span></div>
-      <div><b th:text="${user.losses}">0</b><span>Lost</span></div>
-      <div><b th:text="${user.winRate} + '%'">0%</b><span>Win rate</span></div>
-    </div>
-    <p class="note" th:text="'Games finished: ' + ${user.games}">Games finished: 0</p>
-    <p><a class="btn primary" th:href="@{/}">Back to home</a></p>
+<body class="game-dashboard-page">
+  <aside class="game-sidebar">
+    <a class="game-brand" th:href="@{/}">
+      <img th:src="@{/images/logo.svg}" alt="">
+      <span>LANDLORD<small>LEGENDS</small></span>
+    </a>
+    <nav>
+      <a th:href="@{/}">⌂ <span>Dashboard</span></a>
+      <a class="active" th:href="@{/stats}">◷ <span>My Stats</span></a>
+    </nav>
+  </aside>
+  <main class="game-dashboard stats-dashboard">
+    <header class="game-header">
+      <div><p>PLAYER PROFILE</p><h1>Game Statistics</h1></div>
+      <a class="dashboard-login" th:href="@{/}">Back to game</a>
+    </header>
+    <section class="profile-hero">
+      <div class="profile-avatar" th:text="${#strings.substring(user.username,0,1)}">P</div>
+      <div><span>PLAYER</span><h2 th:text="${user.username}">Player</h2></div>
+    </section>
+    <section class="dashboard-stats stats-large">
+      <article><span>GAMES WON</span><b th:text="${user.wins}">0</b></article>
+      <article><span>GAMES LOST</span><b th:text="${user.losses}">0</b></article>
+      <article><span>WIN RATE</span><b th:text="${user.winRate} + '%'">0%</b></article>
+      <article><span>GAMES FINISHED</span><b th:text="${user.games}">0</b></article>
+    </section>
   </main>
 </body>
 </html>

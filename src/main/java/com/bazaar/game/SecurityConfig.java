@@ -22,6 +22,7 @@ public class SecurityConfig {
                         .requestMatchers("/", "/register", "/login", "/error",
                                 "/css/**", "/js/**", "/images/**", "/favicon.ico")
                         .permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

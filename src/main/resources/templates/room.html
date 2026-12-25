@@ -9,26 +9,28 @@
   <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="home-page">
-  <main class="home">
-    <img class="home-logo" th:src="@{/images/logo.svg}" alt="">
-    <h1>Game room</h1>
-    <p class="tagline">Share this code with your friends. They enter it on the home page.</p>
-
-    <div class="roomcode" id="roomCode" th:text="${code}">ABCDE</div>
-    <div class="center-row">
-      <button id="copyCode" class="btn" type="button">Copy code</button>
-      <button id="copyLink" class="btn" type="button">Copy invite link</button>
-    </div>
-
-    <h2 class="section">Players (<span id="count">1</span>/4)</h2>
-    <ul class="lobby" id="members"></ul>
-
-    <p class="msg error" id="err" hidden></p>
-    <button id="startBtn" class="btn primary big wide" type="button" th:if="${isHost}" disabled>Start game</button>
-    <p class="note" id="waitMsg" th:unless="${isHost}">Waiting for the host to start the game…</p>
-    <p class="note" th:if="${isHost}" id="hostMsg">You need at least 2 players to start.</p>
-    <p class="alt"><a th:href="@{/}">Back to home</a> (you can come back to this room from there)</p>
+<body class="room-page">
+  <main class="room-shell">
+    <section class="room-art">
+      <img th:src="@{/images/logo.svg}" alt="">
+      <h1>PRIVATE<br>GAME ROOM</h1>
+      <p>Gather your players and build the empire together.</p>
+    </section>
+    <section class="room-card">
+      <a class="room-back" th:href="@{/}">← Dashboard</a>
+      <span class="eyebrow">INVITE CODE</span>
+      <div class="roomcode" id="roomCode" th:text="${code}">ABCDE</div>
+      <div class="room-actions">
+        <button id="copyCode" type="button">Copy code</button>
+        <button id="copyLink" type="button">Copy invite link</button>
+      </div>
+      <h2>Players <span>(<b id="count">1</b>/4)</span></h2>
+      <ul class="lobby" id="members"></ul>
+      <p class="msg error" id="err" hidden></p>
+      <button id="startBtn" class="room-start" type="button" th:if="${isHost}" disabled>START GAME</button>
+      <p class="room-note" id="waitMsg" th:unless="${isHost}">Waiting for the host to start the game…</p>
+      <p class="room-note" th:if="${isHost}" id="hostMsg">You need at least 2 players to start.</p>
+    </section>
   </main>
 
 <script th:inline="javascript">

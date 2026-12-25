@@ -45,6 +45,7 @@ public class GameController {
             model.addAttribute("wins", u.getWins());
             model.addAttribute("losses", u.getLosses());
             model.addAttribute("winRate", u.getWinRate());
+            model.addAttribute("isAdmin", "ADMIN".equalsIgnoreCase(u.getRole()));
             model.addAttribute("activeRooms", roomService.activeRooms(u.getUsername()));
             model.addAttribute("hasSave", saves.findByUserUsername(u.getUsername()).isPresent());
         }
